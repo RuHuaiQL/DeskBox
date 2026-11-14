@@ -1,0 +1,46 @@
+# Build output
+[Bb]in/
+[Oo]bj/
+dist/
+dist-single/
+publish/
+artifacts/
+*.pdb
+*.nupkg
+*.snupkg
+
+# Test / coverage output
+TestResults/
+*.trx
+*.coverage
+*.coveragexml
+coverage*.xml
+
+# IDE / tooling
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+node_modules/
+
+# Local portable app data (library, settings, icon cache, journals)
+data/
+*.pre040.bak
+
+# Reference art supplied by the owner — keep local, do not publish
+/软件图标.png
+/软件图标2.png
+
+# Logs / OS clutter
+*.log
+*.tmp
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Signing material
+*.pfx
+*.snk

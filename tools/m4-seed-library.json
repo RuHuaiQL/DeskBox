@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "categories": [
+    { "id": "c_common", "name": "常用", "order": 0 },
+    { "id": "c_tools", "name": "工具", "order": 1 },
+    { "id": "c_games", "name": "游戏", "order": 2 }
+  ],
+  "items": [
+    {
+      "id": "i1", "categoryId": "c_common", "displayName": "记事本",
+      "storedFile": "", "kind": "exe",
+      "originalDesktopPath": "", "originalFileName": "记事本.lnk",
+      "targetPath": "C:\\Windows\\System32\\notepad.exe",
+      "iconFile": null, "isMissing": false,
+      "addedUtc": "2026-10-20T00:00:00Z", "order": 0
+    },
+    {
+      "id": "i2", "categoryId": "c_common", "displayName": "计算器",
+      "storedFile": "", "kind": "exe",
+      "originalDesktopPath": "", "originalFileName": "计算器.lnk",
+      "targetPath": "C:\\Windows\\System32\\calc.exe",
+      "iconFile": null, "isMissing": false,
+      "addedUtc": "2026-10-20T00:00:00Z", "order": 1
+    },
+    {
+      "id": "i3", "categoryId": "c_common", "displayName": "命令提示符",
+      "storedFile": "", "kind": "exe",
+      "originalDesktopPath": "", "originalFileName": "命令提示符.lnk",
+      "targetPath": "C:\\Windows\\System32\\cmd.exe",
+      "iconFile": null, "isMissing": false,
+      "addedUtc": "2026-10-20T00:00:00Z", "order": 2
+    },
+    {
+      "id": "i4", "categoryId": "c_common", "displayName": "文件资源管理器",
+      "storedFile": "", "kind": "exe",
+      "originalDesktopPath": "", "originalFileName": "文件资源管理器.lnk",
+      "targetPath": "C:\\Windows\\explorer.exe",
+      "iconFile": null, "isMissing": false,
+      "addedUtc": "2026-10-20T00:00:00Z", "order": 3
+    },
+    {
+      "id": "i5", "categoryId": "c_tools", "displayName": "字符映射表",
+      "storedFile": "", "kind": "exe",
+      "originalDesktopPath": "", "originalFileName": "字符映射表.lnk",
+      "targetPath": "C:\\Windows\\System32\\charmap.exe",
+      "iconFile": null, "isMissing": false,
+      "addedUtc": "2026-10-20T00:00:00Z", "order": 0
+    },
+    {
+      "id": "i6", "categoryId": "c_tools", "displayName": "画图",
+      "storedFile": "", "kind": "exe",
+      "originalDesktopPath": "", "originalFileName": "画图.lnk",
+      "targetPath": "C:\\Windows\\System32\\mspaint.exe",
+      "iconFile": null, "isMissing": false,
+      "addedUtc": "2026-10-20T00:00:00Z", "order": 1
+    },
+    {
+      "id": "i7", "categoryId": "c_tools", "displayName": "Windows 文件夹",
+      "storedFile": "", "kind": "folder",
+      "originalDesktopPath": "", "originalFileName": "Windows 文件夹.lnk",
+      "targetPath": "C:\\Windows",
+      "iconFile": null, "isMissing": false,
+      "addedUtc": "2026-10-20T00:00:00Z", "order": 2
+    }
+  ]
+}
