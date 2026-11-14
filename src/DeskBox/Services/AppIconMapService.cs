@@ -22,13 +22,25 @@ public enum PixelIconKind
     SnippingTool,
 }
 
+/// <summary>常见第三方应用的高清品牌默认图标（非像素画，使用平滑缩放）。</summary>
+public enum BrandIconKind
+{
+    Qq,
+    Bilibili,
+    WeChat,
+    Douyin,
+    CloudMusic,
+}
+
 /// <summary>
 /// 把计算器、资源管理器、设置、Edge、回收站、文本、图片、终端等
-/// 常见目标映射到内置像素图标。只在显示层生效，不写入 library.json。
+/// 常见目标映射到内置像素图标；QQ/哔哩哔哩/微信/抖音/网易云音乐使用品牌图标。
+/// 只在显示层生效，不写入 library.json。
 /// </summary>
 public static class AppIconMapService
 {
     private static readonly Dictionary<PixelIconKind, BitmapImage> Cache = new();
+    private static readonly Dictionary<BrandIconKind, BitmapImage> BrandCache = new();
     private static readonly object Gate = new();
 
     private static readonly HashSet<string> TextExtensions = new(StringComparer.OrdinalIgnoreCase)
@@ -331,6 +343,133 @@ public static class AppIconMapService
         }
 
         return false;
+    }
+
+    /// <summary>
+    /// QQ / 哔哩哔哩 / 微信 / 抖音 / 网易云音乐的品牌默认图标。
+    /// 用户自定义图标在 LibraryService 层优先，不会被这里覆盖。
+    /// </summary>
+    public static bool TryGetBrandIcon(ItemRecord item, out BitmapImage icon)
+    {
+        if (TryMatchBrand(item, out var kind))
+        {
+            icon = GetBrandIcon(kind);
+            return true;
+        }
+
+        icon = null!;
+        return false;
+    }
+
+    public static bool TryMatchBrand(ItemRecord item, out BrandIconKind kind)
+    {
+        kind = BrandIconKind.Qq;
+        var kindName = item.Kind ?? string.Empty;
+        var target = item.TargetPath ?? string.Empty;
+        var fileName = SafeFileName(target);
+        var display = (item.DisplayName ?? string.Empty).Trim();
+        var originalStem = string.Empty;
+        try
+        {
+            originalStem = Path.GetFileNameWithoutExtension(item.OriginalFileName ?? string.Empty)
+                .Trim();
+        }
+        catch (Exception)
+        {
+            // 保持空值。
+        }
+
+        var allowName = kindName is "shortcut" or "url" or "exe";
+
+        if (fileName.Equals("qq.exe", StringComparison.OrdinalIgnoreCase) ||
+            (allowName && (display.Equals("QQ", StringComparison.OrdinalIgnoreCase) ||
+                           originalStem.Equals("QQ", StringComparison.OrdinalIgnoreCase))))
+        {
+            kind = BrandIconKind.Qq;
+            return true;
+        }
+
+        if (fileName.Contains("bilibili", StringComparison.OrdinalIgnoreCase) ||
+            fileName.Contains("哔哩哔哩", StringComparison.OrdinalIgnoreCase) ||
+            (allowName &&
+             (display.Contains("bilibili", StringComparison.OrdinalIgnoreCase) ||
+              display.Contains("哔哩哔哩", StringComparison.OrdinalIgnoreCase))))
+        {
+            kind = BrandIconKind.Bilibili;
+            return true;
+        }
+
+        // 企业微信不是普通微信，避免误映射。
+        if (fileName.Equals("wxwork.exe", StringComparison.OrdinalIgnoreCase) ||
+            display.Contains("企业微信", StringComparison.OrdinalIgnoreCase) ||
+            display.Contains("wechat work", StringComparison.OrdinalIgnoreCase) ||
+            display.Contains("wecom", StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        if (fileName.Equals("wechat.exe", StringComparison.OrdinalIgnoreCase) ||
+            fileName.Equals("weixin.exe", StringComparison.OrdinalIgnoreCase) ||
+            (allowName &&
+             (display.Equals("微信", StringComparison.OrdinalIgnoreCase) ||
+              display.Equals("WeChat", StringComparison.OrdinalIgnoreCase))))
+        {
+            kind = BrandIconKind.WeChat;
+            return true;
+        }
+
+        if (fileName.Contains("douyin", StringComparison.OrdinalIgnoreCase) ||
+            (allowName &&
+             (display.Contains("抖音", StringComparison.OrdinalIgnoreCase) ||
+              display.Contains("douyin", StringComparison.OrdinalIgnoreCase))))
+        {
+            kind = BrandIconKind.Douyin;
+            return true;
+        }
+
+        if (fileName.Contains("cloudmusic", StringComparison.OrdinalIgnoreCase) ||
+            (allowName &&
+             (display.Contains("网易云音乐", StringComparison.OrdinalIgnoreCase) ||
+              display.Contains("netease cloud music", StringComparison.OrdinalIgnoreCase) ||
+              display.Contains("cloudmusic", StringComparison.OrdinalIgnoreCase))))
+        {
+            kind = BrandIconKind.CloudMusic;
+            return true;
+        }
+
+        return false;
+    }
+
+    public static BitmapImage GetBrandIcon(BrandIconKind kind)
+    {
+        lock (Gate)
+        {
+            if (BrandCache.TryGetValue(kind, out var cached))
+            {
+                return cached;
+            }
+
+            var fileName = kind switch
+            {
+                BrandIconKind.Bilibili => "bilibili.png",
+                BrandIconKind.WeChat => "wechat.png",
+                BrandIconKind.Douyin => "douyin.png",
+                BrandIconKind.CloudMusic => "cloudmusic.png",
+                _ => "qq.png",
+            };
+
+            var image = new BitmapImage();
+            image.BeginInit();
+            image.CacheOption = BitmapCacheOption.OnLoad;
+            image.UriSource = new Uri(
+                $"pack://application:,,,/DeskBox;component/Assets/AppIcons/{fileName}",
+                UriKind.Absolute);
+            image.EndInit();
+            image.Freeze();
+
+            BrandCache[kind] = image;
+            return image;
+        }
     }
 
     public static bool TryGetIcon(ItemRecord item, out BitmapImage icon)

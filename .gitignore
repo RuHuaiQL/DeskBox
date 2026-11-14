@@ -31,8 +31,7 @@ data/
 *.pre040.bak
 
 # Reference art supplied by the owner — keep local, do not publish
-/软件图标.png
-/软件图标2.png
+reference/
 
 # Logs / OS clutter
 *.log
@@ -40,6 +39,13 @@ data/
 Thumbs.db
 Desktop.ini
 .DS_Store
+
+# Python tooling caches
+__pycache__/
+*.py[cod]
+
+# Local release artifacts
+release/
 
 # Signing material
 *.pfx

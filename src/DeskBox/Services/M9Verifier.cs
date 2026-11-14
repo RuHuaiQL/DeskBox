@@ -267,6 +267,64 @@ public static class M9Verifier
                     return image.PixelWidth == 128 && image.PixelHeight == 128;
                 }));
 
+            // ---------- 品牌默认图标 ----------
+            Check("QQ 品牌图标",
+                AppIconMapService.TryMatchBrand(
+                    Item("exe", @"D:\QQNT\QQ.exe", "QQ"), out var qqBrand) &&
+                qqBrand == BrandIconKind.Qq);
+            Check("哔哩哔哩品牌图标",
+                AppIconMapService.TryMatchBrand(
+                    Item("exe", @"D:\Bilibili\bilibili\哔哩哔哩.exe", "Bilibili"),
+                    out var biliBrand) &&
+                biliBrand == BrandIconKind.Bilibili);
+            Check("微信品牌图标",
+                AppIconMapService.TryMatchBrand(
+                    Item("exe", @"D:\WeChat\WeChat.exe", "微信"), out var wxBrand) &&
+                wxBrand == BrandIconKind.WeChat);
+            Check("抖音品牌图标",
+                AppIconMapService.TryMatchBrand(
+                    Item("exe", @"D:\Douyin\douyin.exe", "抖音"), out var dyBrand) &&
+                dyBrand == BrandIconKind.Douyin);
+            Check("网易云音乐品牌图标",
+                AppIconMapService.TryMatchBrand(
+                    Item("exe", @"D:\网易云音乐\cloudmusic.exe", "网易云音乐"),
+                    out var musicBrand) &&
+                musicBrand == BrandIconKind.CloudMusic);
+            Check("引用快捷方式按名称识别品牌",
+                AppIconMapService.TryMatchBrand(
+                    Item("shortcut", @"C:\Users\Public\Desktop\微信.lnk", "微信"),
+                    out var wxName) &&
+                wxName == BrandIconKind.WeChat);
+            Check("企业微信不使用微信图标",
+                !AppIconMapService.TryMatchBrand(
+                    Item("exe", @"D:\WXWork\WXWork.exe", "企业微信"), out _));
+            Check("QQ音乐不使用QQ图标",
+                !AppIconMapService.TryMatchBrand(
+                    Item("exe", @"D:\QQMusic\QQMusic.exe", "QQ音乐"), out _));
+
+            var brandKinds = new[]
+            {
+                BrandIconKind.Qq, BrandIconKind.Bilibili, BrandIconKind.WeChat,
+                BrandIconKind.Douyin, BrandIconKind.CloudMusic,
+            };
+            Check("5 个品牌图标可加载且使用平滑缩放",
+                brandKinds.All(kind =>
+                {
+                    var image = AppIconMapService.GetBrandIcon(kind);
+                    return image.PixelWidth == 128 &&
+                           image.PixelHeight == 128 &&
+                           !AppIconMapService.IsPixelIconImage(image);
+                }));
+
+            var qqExe = Path.Combine(desktop, "QQ.exe");
+            File.WriteAllText(qqExe, "x");
+            var qqOutcome = library.ImportReference(qqExe, category.Id);
+            Check("条目显示品牌默认图标",
+                qqOutcome.Item is { } qqItem &&
+                ReferenceEquals(
+                    library.GetIcon(qqItem),
+                    AppIconMapService.GetBrandIcon(BrandIconKind.Qq)));
+
             // ---------- 设置兼容 ----------
             var oldSettings = JsonSerializer.Deserialize(
                 "{\"schemaVersion\":1,\"theme\":\"dark\"}",

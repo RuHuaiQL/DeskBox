@@ -104,6 +104,12 @@ public sealed class LibraryService
             }
         }
 
+        // QQ / 哔哩哔哩 / 微信 / 抖音 / 网易云音乐使用品牌默认图标。
+        if (AppIconMapService.TryGetBrandIcon(item, out var brandIcon))
+        {
+            return brandIcon;
+        }
+
         // 常见程序/文件类型显示内置像素图标，覆盖旧缓存里的系统图标。
         // .url 需要先读出真实协议：只有 http/https 网页才用 Edge 图标，
         // steam:// 等应用协议的条目保留自己的图标。
