@@ -555,6 +555,46 @@
                                 </StackPanel>
                             </Border>
 
+                            <TextBlock Text="外设电量" Style="{StaticResource SettingsSectionStyle}" />
+                            <Border Style="{StaticResource SettingsCardStyle}">
+                                <StackPanel>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Text="显示外设电量" Style="{StaticResource SettingsLabelStyle}" />
+                                            <TextBlock x:Name="BatteryStatus"
+                                                       Text="在任务栏托盘区显示原生电池图标"
+                                                       Style="{StaticResource SettingsHintStyle}" />
+                                        </StackPanel>
+                                        <CheckBox x:Name="BatteryToggle"
+                                                  Grid.Column="1"
+                                                  Style="{StaticResource ToggleSwitchStyle}"
+                                                  VerticalAlignment="Center"
+                                                  Click="BatteryToggle_Click" />
+                                    </Grid>
+
+                                    <StackPanel x:Name="BatteryOptionsPanel" Margin="0,8,0,0">
+                                        <Button Content="打开系统托盘图标设置…"
+                                                Style="{StaticResource LinkButtonStyle}"
+                                                HorizontalAlignment="Left"
+                                                Margin="-5,0,0,0"
+                                                Click="BatteryTraySettings_Click" />
+                                        <TextBlock Text="Windows 11 首次开启后，可在「其他系统托盘图标」中打开「DeskBox 外设电量」使其常驻任务栏。"
+                                                   Style="{StaticResource SettingsHintStyle}"
+                                                   Margin="0,4,0,0"
+                                                   TextWrapping="Wrap" />
+                                    </StackPanel>
+
+                                    <TextBlock Text="支持蓝牙/BLE、标准 HID 电量、罗技 HID++ 与 Xbox 手柄；普通 USB 键鼠自动标为“有线”，不支持上报电量的 2.4G 接收器显示“无电量”，可在详情弹窗中手动标记或隐藏。"
+                                               Style="{StaticResource SettingsHintStyle}"
+                                               Margin="0,8,0,0"
+                                               TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+
                             <TextBlock Text="呼出" Style="{StaticResource SettingsSectionStyle}" />
                             <Border Style="{StaticResource SettingsCardStyle}">
                                 <StackPanel>

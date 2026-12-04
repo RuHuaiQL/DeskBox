@@ -1,0 +1,25 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--
+        外设电量模块默认浅色任务栏配色；运行时由 TaskbarThemeService 依据
+        Windows 任务栏 SystemUsesLightTheme / ColorPrevalence 动态替换为浅色或深色字典。
+    -->
+    <SolidColorBrush x:Key="BatterySurfaceBrush" Color="#F9F9F9" />
+    <SolidColorBrush x:Key="BatterySurfaceAltBrush" Color="#F9F9F9" />
+    <SolidColorBrush x:Key="BatteryBorderBrush" Color="#DCDCDC" />
+    <SolidColorBrush x:Key="BatteryDividerBrush" Color="#E5E5E5" />
+    <SolidColorBrush x:Key="BatteryTextPrimaryBrush" Color="#1A1A1A" />
+    <SolidColorBrush x:Key="BatteryTextSecondaryBrush" Color="#525252" />
+    <SolidColorBrush x:Key="BatteryTextTertiaryBrush" Color="#6B6B6B" />
+    <SolidColorBrush x:Key="BatteryAccentBrush" Color="#005FB8" />
+    <SolidColorBrush x:Key="BatteryDangerBrush" Color="#C42B1C" />
+    <SolidColorBrush x:Key="BatteryFieldBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="BatteryFieldBorderBrush" Color="#D0D0D0" />
+    <SolidColorBrush x:Key="BatteryBarHoverBrush" Color="#66FFFFFF" />
+    <SolidColorBrush x:Key="BatteryBarPressedBrush" Color="#99FFFFFF" />
+    <SolidColorBrush x:Key="BatteryChipBackgroundBrush" Color="#EBEBEB" />
+    <SolidColorBrush x:Key="BatteryChipActiveBrush" Color="#005FB8" />
+    <SolidColorBrush x:Key="BatteryChipActiveTextBrush" Color="#FFFFFF" />
+
+</ResourceDictionary>

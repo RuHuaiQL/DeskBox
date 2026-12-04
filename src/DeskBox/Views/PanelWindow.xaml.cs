@@ -12,6 +12,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using DeskBox.Models;
 using DeskBox.Services;
+using DeskBox.Services.Battery;
 using Microsoft.Win32;
 
 namespace DeskBox.Views;
@@ -26,6 +27,7 @@ public partial class PanelWindow : Window
     private readonly LibraryService _library;
     private readonly HotkeyService _hotkey;
     private readonly Action _importRequested;
+    private readonly BatteryWidgetService _battery;
 
     private ObservableCollection<CategoryViewModel> _categories = new();
     private CategoryViewModel? _selectedCategory;
@@ -67,13 +69,15 @@ public partial class PanelWindow : Window
         ConfigService config,
         LibraryService library,
         HotkeyService hotkey,
-        Action importRequested)
+        Action importRequested,
+        BatteryWidgetService battery)
     {
         _theme = theme;
         _config = config;
         _library = library;
         _hotkey = hotkey;
         _importRequested = importRequested;
+        _battery = battery;
 
         InitializeComponent();
 
@@ -86,11 +90,13 @@ public partial class PanelWindow : Window
         SourceInitialized += (_, _) => ApplyTheme();
         _theme.Changed += Theme_Changed;
         _library.Changed += Library_Changed;
+        _battery.OptionsChanged += Battery_OptionsChanged;
         Closed += (_, _) =>
         {
             _closed = true;
             _theme.Changed -= Theme_Changed;
             _library.Changed -= Library_Changed;
+            _battery.OptionsChanged -= Battery_OptionsChanged;
         };
 
         ReloadCategories();
@@ -1902,6 +1908,9 @@ public partial class PanelWindow : Window
                 _config.SaveLater();
             }
 
+            BatteryToggle.IsChecked = _battery.Enabled;
+            SyncBatterySettingsUi();
+
             HotkeyToggle.IsChecked = _hotkey.Enabled;
             HotkeyChangeButton.Content = "修改";
             HotkeyChord.Text = _hotkey.Label;
@@ -2281,6 +2290,55 @@ public partial class PanelWindow : Window
         _config.Settings.DesktopIconsHidden = hide;
         _config.SaveLater();
         IconsStatus.Text = hide ? "当前：隐藏" : "当前：显示";
+    }
+
+    private void SyncBatterySettingsUi()
+    {
+        var enabled = _battery.Enabled;
+        BatteryToggle.IsChecked = enabled;
+        BatteryStatus.Text = enabled
+            ? "已在任务栏托盘区显示原生电池图标"
+            : "已关闭";
+        BatteryOptionsPanel.Visibility = enabled ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void Battery_OptionsChanged(object? sender, EventArgs e)
+    {
+        if (_closed)
+        {
+            return;
+        }
+
+        Dispatcher.BeginInvoke(new Action(() =>
+        {
+            if (_closed)
+            {
+                return;
+            }
+
+            _settingsRefreshing = true;
+            try { SyncBatterySettingsUi(); }
+            finally { _settingsRefreshing = false; }
+        }));
+    }
+
+    private void BatteryToggle_Click(object sender, RoutedEventArgs e)
+    {
+        if (_settingsRefreshing)
+        {
+            return;
+        }
+
+        var enabled = BatteryToggle.IsChecked == true;
+        _battery.SetEnabled(enabled);
+        _settingsRefreshing = true;
+        try { SyncBatterySettingsUi(); }
+        finally { _settingsRefreshing = false; }
+    }
+
+    private void BatteryTraySettings_Click(object sender, RoutedEventArgs e)
+    {
+        BatteryTrayIconService.OpenSystemTraySettings();
     }
 
     private void HotkeyToggle_Click(object sender, RoutedEventArgs e)

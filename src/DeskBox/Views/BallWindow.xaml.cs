@@ -36,7 +36,9 @@ public partial class BallWindow : Window
         ConfigService config,
         Action togglePanel,
         Action exitApp,
-        Action importFromDesktop)
+        Action importFromDesktop,
+        Func<bool> batteryEnabled,
+        Action<bool> setBatteryEnabled)
     {
         _config = config;
         _togglePanel = togglePanel;
@@ -44,7 +46,9 @@ public partial class BallWindow : Window
 
         InitializeComponent();
 
-        ContextMenu = ShellMenu.Build(theme, config, togglePanel, exitApp, importFromDesktop);
+        ContextMenu = ShellMenu.Build(
+            theme, config, togglePanel, exitApp, importFromDesktop,
+            batteryEnabled, setBatteryEnabled);
 
         SourceInitialized += OnSourceInitialized;
         Loaded += OnLoaded;

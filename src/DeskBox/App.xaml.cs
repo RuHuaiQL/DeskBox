@@ -3,6 +3,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Threading;
 using DeskBox.Services;
+using DeskBox.Services.Battery;
 using DeskBox.Views;
 
 namespace DeskBox;
@@ -46,6 +47,7 @@ public partial class App : Application
     private ImportWindow? _importWindow;
     private TrayIconService? _tray;
     private HotkeyService? _hotkey;
+    private BatteryWidgetService? _battery;
     private FullscreenWatcher? _fullscreen;
     private DispatcherTimer? _fullscreenRestoreTimer;
     private ExplorerRestartWatcher? _explorerWatcher;
@@ -130,6 +132,14 @@ public partial class App : Application
             return;
         }
 
+        if (e.Args.Any(a => string.Equals(a, "--m10-test", StringComparison.OrdinalIgnoreCase)))
+        {
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            var exitCode = M10Verifier.Run();
+            Shutdown(exitCode);
+            return;
+        }
+
         if (e.Args.Any(a => string.Equals(a, "--icon-state", StringComparison.OrdinalIgnoreCase)))
         {
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
@@ -173,7 +183,13 @@ public partial class App : Application
             }
         }
 
-        _ball = new BallWindow(_theme, _config, TogglePanel, ExitApp, ShowImportWizard);
+        _battery = new BatteryWidgetService(_config);
+        _battery.Initialize();
+
+        _ball = new BallWindow(
+            _theme, _config, TogglePanel, ExitApp, ShowImportWizard,
+            () => _battery?.Enabled == true,
+            enabled => _battery?.SetEnabled(enabled));
         _ball.PositionChanged += (_, _) => _panel?.Reposition(_ball, _ball.DockEdge);
         _ball.DockChanged += (_, _) => _fullscreen?.Refresh();
         _ball.Show();
@@ -227,7 +243,8 @@ public partial class App : Application
         }
 
         _panel ??= new PanelWindow(
-            _theme, _config, _library, _hotkey, ShowImportWizard);
+            _theme, _config, _library, _hotkey, ShowImportWizard,
+            _battery ?? throw new InvalidOperationException("外设电量模块未初始化"));
         _panel.ShowPanel(_ball, _ball.DockEdge);
     }
 
@@ -265,6 +282,8 @@ public partial class App : Application
 
     private void OnExplorerRestarted()
     {
+        _battery?.OnExplorerRestarted();
+
         if (_config?.Settings.DesktopIconsHidden != true)
         {
             return;
@@ -364,6 +383,9 @@ public partial class App : Application
 
         try { _singleInstance?.Dispose(); } catch (Exception) { /* 退出阶段忽略 */ }
         _singleInstance = null;
+
+        try { _battery?.Dispose(); } catch (Exception) { /* 退出阶段忽略 */ }
+        _battery = null;
 
         try { _config?.SaveNow(); } catch (Exception) { /* 退出阶段忽略 */ }
 

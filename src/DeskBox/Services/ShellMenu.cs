@@ -12,7 +12,9 @@ public static class ShellMenu
         ConfigService config,
         Action togglePanel,
         Action exitApp,
-        Action importFromDesktop)
+        Action importFromDesktop,
+        Func<bool> batteryEnabled,
+        Action<bool> setBatteryEnabled)
     {
         var menuStyle = (Style)Application.Current.FindResource("ShellContextMenuStyle");
         var itemStyle = (Style)Application.Current.FindResource("ShellMenuItemStyle");
@@ -55,6 +57,15 @@ public static class ShellMenu
             config.SaveLater();
         };
 
+        var batteryItem = CreateItem("外设电量显示", itemStyle);
+        batteryItem.IsCheckable = true;
+        batteryItem.Click += (_, _) =>
+        {
+            var enabled = !batteryEnabled();
+            setBatteryEnabled(enabled);
+            batteryItem.IsChecked = enabled;
+        };
+
         var themeItem = CreateItem($"主题：{theme.Label}", itemStyle);
         themeItem.Click += (_, _) =>
         {
@@ -89,6 +100,7 @@ public static class ShellMenu
         menu.Items.Add(new Separator { Style = separatorStyle });
         menu.Items.Add(hideIconsItem);
         menu.Items.Add(autoStartItem);
+        menu.Items.Add(batteryItem);
         menu.Items.Add(themeItem);
         menu.Items.Add(importItem);
         menu.Items.Add(dataItem);
@@ -101,6 +113,7 @@ public static class ShellMenu
             hideIconsItem.IsEnabled = visible.HasValue;
             hideIconsItem.IsChecked = visible == false;
             autoStartItem.IsChecked = StartupService.IsEnabled();
+            batteryItem.IsChecked = batteryEnabled();
             themeItem.Header = $"主题：{theme.Label}";
         };
 

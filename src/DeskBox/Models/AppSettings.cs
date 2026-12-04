@@ -30,6 +30,21 @@ public sealed class AppSettings
     /// <summary>是否已补加过「系统工具」分类；用户删除后不再自动重建。</summary>
     public bool SystemToolsSeeded { get; set; }
 
+    /// <summary>是否在任务栏托盘区显示外设电量图标。</summary>
+    public bool PeripheralBatteryEnabled { get; set; }
+
+    /// <summary>用户手动隐藏的外设 ID 列表。</summary>
+    public List<string> PeripheralBatteryHiddenIds { get; set; } = new();
+
+    /// <summary>用户手动标记为有线/无电量的外设 ID 覆盖列表。</summary>
+    public List<string> PeripheralBatteryWiredIds { get; set; } = new();
+
+    /// <summary>任务栏最多直接显示的设备数（1–2，兼容旧配置）。</summary>
+    public int PeripheralBatteryMaxTaskbarItems { get; set; } = 2;
+
+    /// <summary>后台采集间隔（秒）。</summary>
+    public int PeripheralBatteryPollIntervalSeconds { get; set; } = 60;
+
     /// <summary>全局热键是否启用。</summary>
     public bool HotkeyEnabled { get; set; } = true;
 
